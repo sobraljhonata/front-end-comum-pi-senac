@@ -1,11 +1,18 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import Login from '../views/Login';
-import Home from '../views/Home';
-import UserManagement from '../views/UserManagement';
-import UserForm from '../views/UserForm';
 import ProtectedRoute from '../ProtectedRoute';
-import RestrictedLayout from '../layout/RestrictedLayout';
+import DetalhesPrato from '../components/DetalhesPrato';
+import FormularioPrato from '../components/FormularioPrato';
+import HomeCliente from '../components/HomeCliente';
+import ShoppingCart from '../components/ShoppingCart';
+import RestrictedLayout from '../components/layout/RestrictedLayout';
+import Home from '../views/Home';
+import Login from '../views/Login';
+import OrderManagement from '../views/OrderManagement';
+import UserForm from '../views/UserForm';
+import UserManagement from '../views/UserManagement';
+import PublicLayout from '../components/layout/PublicLayout';
+import OrderForm from '../views/orderForm';
 
 export interface RouteConfig {
   path: string;
@@ -20,31 +27,69 @@ const routes: RouteConfig[] = [
   },
   {
     path: '/',
+    element: <PublicLayout />,
+    children: [
+      {
+        path: '',
+        element: <HomeCliente />,
+      },
+      {
+        path: 'detalhes/:id',
+        element: <DetalhesPrato />,
+      },
+      {
+        path: 'carrinho',
+        element: <ShoppingCart />,
+      },
+    ],
+  },
+  {
+    path: '/admin',
     element: <ProtectedRoute />,
     children: [
       {
-        path: '/',
+        path: '',
         element: <RestrictedLayout />,
         children: [
           {
-            path: '/',
-            element: <Navigate to="/home" replace />,
+            path: '',
+            element: <Navigate to="home" replace />,
           },
           {
-            path: '/home',
+            path: 'novo-prato',
+            element: <FormularioPrato />,
+          },
+          {
+            path: 'detalhes-prato/:id',
+            element: <FormularioPrato isEditing />,
+          },
+          {
+            path: 'home',
             element: <Home />,
           },
           {
-            path: '/users',
+            path: 'usuarios',
             element: <UserManagement />,
           },
           {
-            path: '/users/new',
+            path: 'usuarios/novo',
             element: <UserForm />,
           },
           {
-            path: '/users/edit/:id',
+            path: 'usuarios/editar/:id',
             element: <UserForm isEditing />,
+          },
+          {
+            path: 'pedidos',
+            element: <OrderManagement />,
+          },
+          {
+            path: 'pedidos/novo',
+            element: <OrderForm />,
+          },
+          {
+            path: 'pedidos/editar/:id',
+            element: <OrderForm isEditing />,
           },
         ],
       },
@@ -52,7 +97,7 @@ const routes: RouteConfig[] = [
   },
   {
     path: '*',
-    element: <Navigate to="/home" replace />,
+    element: <Navigate to="/" replace />,
   },
 ];
 

@@ -1,49 +1,67 @@
 import React from 'react';
 
-interface User {
-  id: number;
-  nome: string;
-  email: string;
-}
-
-interface TBodyJSProps {
-  users: User[]; // Lista de usuários
-  columns: (keyof User | 'Ações')[]; // Colunas que correspondem às propriedades da interface User
+interface TBodyJSProps<T> {
+  data: T[];
+  columns: (keyof T | 'Ações')[];
   actions?: {
-    [key: string]: (user: User) => void; // Ações disponíveis (ex.: editar, excluir)
+    [key: string]: (item: T) => void;
   };
 }
 
-const TBodyJS: React.FC<TBodyJSProps> = ({ users, columns, actions }) => {
+const TBodyJS = <T,>({ data, columns, actions }: TBodyJSProps<T>) => {
+  const getCellValue = (row: T, column: keyof T) => {
+    const value = row[column];
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'string' || typeof value === 'number') {
+      return value.toString();
+    }
+    // fallback bem simples para objetos / datas
+    return String(value);
+  };
+
   return (
     <tbody>
-      {users.map((user) => (
-        <tr key={user.id} className="text-center hover:bg-gray-100">
-          {columns.map((column) => (
-            <td key={column as string} className="border border-gray-300 p-2">
-              {column !== 'Ações' ? user[column as keyof User] : null}
+      {data.map((row, rowIndex) => (
+        <tr
+          key={rowIndex}
+          className="border-t border-slate-100 hover:bg-slate-50"
+        >
+          {columns.map((column, colIndex) => (
+            <td
+              key={colIndex}
+              className="border border-slate-100 px-3 py-2 align-middle text-xs text-slate-700"
+            >
+              {column === 'Ações' && actions ? (
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(actions).map((actionKey) => {
+                    const actionHandler = actions[actionKey];
+                    const baseClasses =
+                      'px-2 py-1 rounded-md text-xs font-medium transition';
+
+                    const variantClasses =
+                      actionKey === 'edit'
+                        ? 'bg-sky-500 text-white hover:bg-sky-600'
+                        : actionKey === 'delete'
+                          ? 'bg-red-500 text-white hover:bg-red-600'
+                          : 'bg-slate-500 text-white hover:bg-slate-600';
+
+                    return (
+                      <button
+                        key={actionKey}
+                        type="button"
+                        onClick={() => actionHandler(row)}
+                        className={`${baseClasses} ${variantClasses}`}
+                      >
+                        {actionKey.charAt(0).toUpperCase() + actionKey.slice(1)}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                getCellValue(row, column as keyof T)
+              )}
             </td>
           ))}
-          {actions && (
-            <td className="border border-gray-300 p-2">
-              {Object.keys(actions).map((actionKey) => (
-                <button
-                  key={actionKey}
-                  type="button"
-                  onClick={() => actions[actionKey](user)}
-                  className={`px-2 py-1 rounded mr-2 ${
-                    actionKey === 'edit'
-                      ? 'bg-blue-500 text-white hover:bg-blue-600'
-                      : actionKey === 'delete'
-                        ? 'bg-red-500 text-white hover:bg-red-600'
-                        : 'bg-gray-500 text-white hover:bg-gray-600'
-                  }`}
-                >
-                  {actionKey.charAt(0).toUpperCase() + actionKey.slice(1)}
-                </button>
-              ))}
-            </td>
-          )}
         </tr>
       ))}
     </tbody>
